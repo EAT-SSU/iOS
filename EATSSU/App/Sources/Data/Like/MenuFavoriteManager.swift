@@ -33,6 +33,16 @@ final class MenuFavoriteManager {
     /// 찜 목록을 한 번이라도 서버에서 받아왔는지
     private(set) var hasLoaded = false
 
+    /// 찜한 메뉴가 하나라도 있는지 (마지막으로 확인한 값)
+    ///
+    /// 찜한 메뉴가 있으면 평일 11시 학식 알림 없이 찜 알림만 받는다(기획). 앱 실행 직후 목록을 받기 전에도
+    /// 11시 알림 예약 여부를 정할 수 있도록 저장해 둔다
+    var hasFavorites: Bool {
+        UserDefaults.standard.bool(forKey: Self.hasFavoritesKey)
+    }
+
+    private static let hasFavoritesKey = "menuFavorite.hasFavorites"
+
     /// 이 세션에서 찜·해제에 성공한 메뉴의 최신 상태
     private var toggledStates: [Int: Bool] = [:]
 
@@ -53,6 +63,16 @@ final class MenuFavoriteManager {
         pendingMenuIds = []
         stateVersion += 1
         sessionVersion += 1
+        updateHasFavorites(false)
+    }
+
+    /// 찜 여부가 바뀌면 저장하고 11시 학식 알림 예약을 다시 맞춘다
+    private func updateHasFavorites(_ hasFavorites: Bool) {
+        guard hasFavorites != self.hasFavorites else { return }
+        UserDefaults.standard.set(hasFavorites, forKey: Self.hasFavoritesKey)
+        Task { @MainActor in
+            DailyMenuNotificationScheduler.sync()
+        }
     }
 
     // MARK: - Query
@@ -95,6 +115,7 @@ final class MenuFavoriteManager {
                 self.favorites = favorites
                 self.toggledStates = [:]
                 self.hasLoaded = true
+                self.updateHasFavorites(!favorites.isEmpty)
                 completion(.success(favorites))
             case .failure(let error):
                 completion(.failure(error))
@@ -146,6 +167,10 @@ final class MenuFavoriteManager {
                         isDiscontinued: false
                     )
                     self.favorites.insert(favorite, at: 0)
+                }
+                // 목록을 받기 전의 해제는 남은 찜이 있는지 알 수 없으므로 마지막 값을 유지한다
+                if isFavorite || self.hasLoaded {
+                    self.updateHasFavorites(!self.favorites.isEmpty)
                 }
                 completion(.success(()))
             case .failure(let error):

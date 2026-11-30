@@ -45,6 +45,8 @@ final class CustomTabBarContainerController: UITabBarController {
         // 로그인 상태의 모든 진입(앱 실행·로그인·가입·언어 변경 후 재구성)이 이 화면을 거치므로 여기서 서버 언어·푸시 토큰을 맞춘다
         ServerLanguageSync.sync()
         PushTokenManager.shared.sync()
+        // 찜 여부로 11시 학식 알림 예약을 정하므로, 다른 기기에서 찜했거나 재설치한 경우도 반영되게 목록을 받아 둔다
+        MenuFavoriteManager.shared.refresh { _ in }
         #if DEBUG
             // 개발용: dev 스웨거 Authorize에 붙여 넣을 수 있도록 로그인 토큰을 출력한다
             print("🔑 accessToken(개발용):", TokenStore.accessToken)
