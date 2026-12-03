@@ -168,9 +168,12 @@ final class MenuFavoriteManager {
                     )
                     self.favorites.insert(favorite, at: 0)
                 }
-                // 목록을 받기 전의 해제는 남은 찜이 있는지 알 수 없으므로 마지막 값을 유지한다
                 if isFavorite || self.hasLoaded {
                     self.updateHasFavorites(!self.favorites.isEmpty)
+                } else {
+                    // 목록을 받기 전의 해제는 남은 찜이 있는지 알 수 없으므로 목록을 다시 받아 찜 여부를 맞춘다
+                    // (실패하면 다음 탭 진입·찜 화면 조회 때 맞춰진다)
+                    self.refresh { _ in }
                 }
                 completion(.success(()))
             case .failure(let error):
