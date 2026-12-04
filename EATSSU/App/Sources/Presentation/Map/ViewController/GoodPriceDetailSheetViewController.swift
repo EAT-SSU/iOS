@@ -142,7 +142,7 @@ final class GoodPriceDetailSheetViewController: BaseViewController {
         logScreenView(screenID: FirebaseScreenID.Map.map4)
     }
 
-    /// 시트에 붙어 너비·safe area가 확정되거나 상세 응답으로 내용이 바뀌면 시트 높이를 다시 맞춘다
+    /// 시트에 붙어 너비가 확정되거나 상세 응답으로 내용이 바뀌면 시트 높이를 다시 맞춘다
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updatePreferredSheetHeight()
@@ -238,7 +238,7 @@ final class GoodPriceDetailSheetViewController: BaseViewController {
     private(set) var preferredSheetHeight: CGFloat = 0
 
     /// 표시 전에 첫 높이를 잡아 둔다. 시트 표시 전이라 detent 계산 중이 아니므로 레이아웃을 돌려도 안전하다
-    /// (아직 시트에 붙기 전이라 너비·safe area는 표시 후 레이아웃에서 다시 맞춰진다)
+    /// (아직 시트에 붙기 전이라 너비는 표시 후 레이아웃에서 다시 맞춰진다)
     func preparePreferredSheetHeight() {
         loadViewIfNeeded()
         view.layoutIfNeeded()
@@ -248,14 +248,25 @@ final class GoodPriceDetailSheetViewController: BaseViewController {
     /// 값이 바뀌었으면 레이아웃이 끝난 다음 runloop에서 detent를 다시 계산하게 한다
     private func updatePreferredSheetHeight() {
         let contentBottom = max(textStackView.frame.maxY, storeImageView.frame.maxY)
-        let height = contentBottom + MapAppButtonBar.Layout.totalArea + view.safeAreaInsets.bottom
+        let height = contentBottom + MapAppButtonBar.Layout.totalArea + sheetBottomInset
         guard abs(height - preferredSheetHeight) > 0.5 else { return }
         preferredSheetHeight = height
 
         guard #available(iOS 16.0, *), presentingViewController != nil else { return }
         DispatchQueue.main.async { [weak self] in
-            guard let sheet = self?.sheetPresentationController else { return }
+            // 예약한 사이 시트가 닫히는 중이면 건드리지 않는다
+            guard let self, self.presentingViewController != nil, !self.isBeingDismissed,
+                  let sheet = self.sheetPresentationController else { return }
             sheet.animateChanges { sheet.invalidateDetents() }
         }
+    }
+
+    /// 시트 하단 safe area. 시트 view의 safe area는 끄는 동안 바뀔 수 있어(그러면 드래그 중에 높이가 다시 계산된다)
+    /// 창 기준 값을 쓴다. 표시 전에는 아직 창에 붙기 전이라 앱의 key window 값을 쓴다
+    private var sheetBottomInset: CGFloat {
+        let window = view.window ?? UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first
+        return window?.safeAreaInsets.bottom ?? 0
     }
 }
