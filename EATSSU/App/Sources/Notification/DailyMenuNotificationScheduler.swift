@@ -11,8 +11,11 @@ import UserNotifications
 /// 평일 11시 "오늘 밥 뭐 먹지…" 로컬 알림
 ///
 /// 찜 알림은 서버가 찜한 메뉴가 나온 사용자에게만 푸시로 보내고, 그 외 사용자에게 가는 일반 학식 알림은
-/// 서버 범위가 아니어서 앱이 로컬 알림으로 보낸다. "마이페이지 알림 ON + 기기 알림 권한 허용"일 때만 예약하고,
-/// 그 외에는 취소한다. 서버 알림함에는 남지 않는다
+/// 서버 범위가 아니어서 앱이 로컬 알림으로 보낸다. "마이페이지 알림 ON + 기기 알림 권한 허용"이면서
+/// 찜한 메뉴가 없을 때만 예약하고, 그 외에는 취소한다. 서버 알림함에는 남지 않는다
+///
+/// 찜한 메뉴가 하나라도 있으면 11시 알림 없이 찜 알림만 받는다(기획). 잠금 상태에서는 찜 푸시가 와도 앱 코드가
+/// 실행되지 않아 그날 11시 알림만 골라 지울 수 없으므로, 찜 여부로 예약 자체를 정한다
 enum DailyMenuNotificationScheduler {
 
     // MARK: - Constants
@@ -48,14 +51,14 @@ enum DailyMenuNotificationScheduler {
     /// 진행 중인 맞춤 작업. 다음 호출은 이 작업이 끝난 뒤 실행해, 토글을 빠르게 껐다 켜도 예약·취소 순서가 뒤바뀌지 않게 한다
     @MainActor private static var syncTask: Task<Void, Never>?
 
-    /// 현재 토글·권한 상태(`NotificationManager.isNotificationAllowed`)에 맞게 예약하거나 취소한다
-    /// 호출 시점: 앱 실행, 알림 권한 결과, 마이페이지 알림 토글 변경, 언어 변경(문구 갱신)
+    /// 현재 토글·권한 상태(`NotificationManager.isNotificationAllowed`)와 찜 여부에 맞게 예약하거나 취소한다
+    /// 호출 시점: 앱 실행, 알림 권한 결과, 마이페이지 알림 토글 변경, 언어 변경(문구 갱신), 찜 여부 변경
     @MainActor
     static func sync() {
         let previous = syncTask
         syncTask = Task {
             await previous?.value
-            if await NotificationManager.shared.isNotificationEnabled() {
+            if await NotificationManager.shared.isNotificationEnabled(), !MenuFavoriteManager.shared.hasFavorites {
                 await schedule()
             } else {
                 cancel()
