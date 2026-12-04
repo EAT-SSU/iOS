@@ -168,8 +168,8 @@ extension MainMapViewController {
             // 축제 전용 업체는 찜할 수 없어 likeTarget이 없다
             isLikeEnabled: hasDepartment && likeTarget != nil
         )
-        detailVC.loadViewIfNeeded()
-        presentSheet(detailVC, heightProvider: { [weak detailVC] in detailVC?.calculatePreferredHeight() })
+        detailVC.preparePreferredSheetHeight()
+        presentSheet(detailVC, heightProvider: { [weak detailVC] in detailVC?.preferredSheetHeight })
     }
 
     /// 착한가격업소 상세 바텀시트 표시
@@ -177,12 +177,13 @@ extension MainMapViewController {
         MapAnalyticsManager.shared.logClickGoodPriceStore(storeId: store.id)
 
         let detailVC = GoodPriceDetailSheetViewController(store: store)
-        detailVC.loadViewIfNeeded()
-        presentSheet(detailVC, heightProvider: { [weak detailVC] in detailVC?.calculatePreferredHeight() })
+        detailVC.preparePreferredSheetHeight()
+        presentSheet(detailVC, heightProvider: { [weak detailVC] in detailVC?.preferredSheetHeight })
     }
 
-    /// 커스텀 detent 시트 공통 표시. 표시 후 safe area 확정 시 invalidateDetents()로 높이가 보정됨
+    /// 커스텀 detent 시트 공통 표시. 표시 후 레이아웃에서 높이가 바뀌면 시트가 invalidateDetents()로 보정한다
     /// 시트는 내용 높이 하나로 고정한다. 위로 끌어도 large로 커지지 않게 large detent는 두지 않는다 (QA 요청)
+    /// - Parameter heightProvider: 미리 계산해 둔 높이만 돌려줘야 한다. resolver 안에서 레이아웃을 돌리면 UIKit detent 계산이 재진입해 앱이 종료된다
     private func presentSheet(_ viewController: UIViewController, heightProvider: @escaping () -> CGFloat?) {
         if let sheet = viewController.sheetPresentationController {
             if #available(iOS 16.0, *) {

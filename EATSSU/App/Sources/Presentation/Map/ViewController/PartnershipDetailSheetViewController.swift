@@ -143,13 +143,10 @@ final class PartnershipDetailSheetViewController: BaseViewController {
         logScreenView(screenID: FirebaseScreenID.Map.map2)
     }
 
-    /// 시트가 화면에 붙어 실제 safe area가 확정되면 detent 높이 재계산
-    override func viewSafeAreaInsetsDidChange() {
-        super.viewSafeAreaInsetsDidChange()
-
-        if #available(iOS 16.0, *) {
-            sheetPresentationController?.invalidateDetents()
-        }
+    /// 시트에 붙어 너비·safe area가 확정되거나 내용이 바뀌면 시트 높이를 다시 맞춘다
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updatePreferredSheetHeight()
     }
 
     /// 매장 정보와 제휴 내용을 화면에 반영
@@ -234,15 +231,37 @@ final class PartnershipDetailSheetViewController: BaseViewController {
         }
     }
 
-    // MARK: - UI Helpers
+    // MARK: - Sheet Height
 
-    /// 제휴 content 갯수에 따라 유동적으로 Height 측정
-    /// 버튼 바는 시트 하단에 고정이므로 리스트 높이 기준으로 계산
-    func calculatePreferredHeight() -> CGFloat {
+    /// 커스텀 detent가 돌려줄 시트 높이 (제휴 항목 수에 따라 달라짐)
+    ///
+    /// detent resolver 안에서 레이아웃을 돌리면 UIKit의 detent 계산이 다시 시작돼 앱이 종료된다(EXC_BREAKPOINT).
+    /// 그래서 높이는 레이아웃이 끝난 뒤(`viewDidLayoutSubviews`) 계산해 두고, resolver는 이 값만 읽는다
+    private(set) var preferredSheetHeight: CGFloat = 0
+
+    /// 표시 전에 첫 높이를 잡아 둔다. 시트 표시 전이라 detent 계산 중이 아니므로 레이아웃을 돌려도 안전하다
+    /// (아직 시트에 붙기 전이라 너비·safe area는 표시 후 레이아웃에서 다시 맞춰진다)
+    func preparePreferredSheetHeight() {
+        loadViewIfNeeded()
         view.layoutIfNeeded()
-        return infoListStackView.frame.maxY + MapAppButtonBar.Layout.totalArea + view.safeAreaInsets.bottom
+    }
+
+    /// 버튼 바는 시트 하단에 고정이므로 리스트 높이 기준으로 계산한다.
+    /// 값이 바뀌었으면 레이아웃이 끝난 다음 runloop에서 detent를 다시 계산하게 한다
+    private func updatePreferredSheetHeight() {
+        let height = infoListStackView.frame.maxY + MapAppButtonBar.Layout.totalArea + view.safeAreaInsets.bottom
+        guard abs(height - preferredSheetHeight) > 0.5 else { return }
+        preferredSheetHeight = height
+
+        guard #available(iOS 16.0, *), presentingViewController != nil else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let sheet = self?.sheetPresentationController else { return }
+            sheet.animateChanges { sheet.invalidateDetents() }
+        }
     }
     
+    // MARK: - UI Helpers
+
     /// 제휴 정보 카드 뷰 생성
     private func makeInfoCard(info: PartnershipInfoDTO, isLast: Bool) -> UIView {
         let labelText = TextLiteral.Academic.college(info.collegeName)
