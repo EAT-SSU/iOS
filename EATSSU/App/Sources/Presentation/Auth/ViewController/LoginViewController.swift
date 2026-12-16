@@ -34,8 +34,6 @@ final class LoginViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        logScreenView(screenID: FirebaseScreenID.Login.log3)
-
         // 로그인 화면 진입 시 로컬 데이터 초기화 (데이터 불일치 방지)
         AccountStorage.reset()
 
@@ -45,6 +43,7 @@ final class LoginViewController: BaseViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        logScreenView(screenID: FirebaseScreenID.Login.log3)
 
         if let message = toastMessage {
             showToast(message: message, type: toastType)
@@ -205,7 +204,7 @@ final class LoginViewController: BaseViewController {
     /// 로그인 없이 착한가격업소 지도로 진입
     @objc
     private func goodPriceEntryButtonDidTapped() {
-        AnalyticsService.logEvent("click_login", parameters: ["method": "good_price"])
+        AnalyticsService.logEvent("click_hankki")
         let mapVC = MainMapViewController(mode: .standaloneGoodPrice)
         if let navigationController {
             navigationController.pushViewController(mapVC, animated: true)
