@@ -70,7 +70,7 @@ final class SetRateViewController: BaseViewController, UINavigationControllerDel
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        logScreenView(screenID: FirebaseScreenID.Review.V1.review_v1_2)
+        logScreenView(screenID: reviewId == nil ? FirebaseScreenID.Review.V2.write : FirebaseScreenID.Review.V2.modify)
         setDelegates()
         setupInitialDataFetch()
     }

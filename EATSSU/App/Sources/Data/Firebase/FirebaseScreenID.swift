@@ -35,6 +35,8 @@ enum FirebaseScreenID {
         
         enum V2 {
                 static let review_v2_1 = "REV_001000_V2"
+                static let write = "REV_001001_V2"
+                static let modify = "REV_003000_V2"
                 static let review_v3_1 = "REV_001000_V3"
                 static let review_v2_3 = "REV_001001"
                 static let review_v2_4 = "REV_003001"
@@ -49,6 +51,7 @@ enum FirebaseScreenID {
             static let map2 = "MAP_001001"
             static let map3 = "MAP_001002"
             static let map4 = "MAP_002000"
+            static let goodPrice = "GPM_001000"
     }
     
     /// 나만아니면돼~ (커피 이벤트)
@@ -60,5 +63,10 @@ enum FirebaseScreenID {
             static let mypage3 = "MYP_001002"
             static let mypage4 = "MYP_001003"
             static let mypage5 = "MYP_001004"
+    }
+
+    enum External {
+        static let terms = "EXT_001001"
+        static let privacyPolicy = "EXT_001002"
     }
 }

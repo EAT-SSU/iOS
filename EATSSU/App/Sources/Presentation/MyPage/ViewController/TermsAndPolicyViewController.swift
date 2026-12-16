@@ -86,11 +86,11 @@ final class TermsAndPolicyViewController: BaseViewController {
 
         switch item {
         case .termsOfUse:
-            AnalyticsService.logEvent("click_mypage_menu", parameters: ["menu": "terms_of_use"])
+            MyPageAnalyticsManager.shared.logClickMyPageMenu(menu: .termsOfUse)
             provisionViewController = ProvisionViewController(agreementType: .termsOfService)
 
         case .privacyTermsOfUse:
-            AnalyticsService.logEvent("click_mypage_menu", parameters: ["menu": "privacy_policy"])
+            MyPageAnalyticsManager.shared.logClickMyPageMenu(menu: .privacyPolicy)
             provisionViewController = ProvisionViewController(agreementType: .privacyPolicy)
         }
 

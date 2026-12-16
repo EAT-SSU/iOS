@@ -21,7 +21,9 @@ final class MapAnalyticsManager {
         static let clickMapMine = "click_map_mine"
         static let clickMapFestival = "click_map_festival"
         static let clickPartnerRestaurant = "click_partner_restaurant"
-        static let clickMapGoodPrice = "click_map_good_price"
+        static let clickMapJehu = "click_map_jehu"
+        static let clickMapHankki = "click_map_hankki"
+        static let clickMapRestaurantDeeplink = "click_map_restaurant_deeplink"
         static let clickGoodPriceCategory = "click_good_price_category"
         static let clickGoodPriceStore = "click_good_price_store"
     }
@@ -30,9 +32,15 @@ final class MapAnalyticsManager {
         static let college = "college"
         static let major = "major"
         static let defaultType = "default_type"
+        static let deeplink = "deeplink"
         static let partnerRestaurantId = "partner_restaurant_id"
         static let category = "category"
         static let goodPriceStoreId = "good_price_store_id"
+    }
+
+    enum MapApp: String {
+        case kakao = "kakaomap"
+        case naver = "navermap"
     }
 
     // MARK: - Logging Methods
@@ -107,13 +115,17 @@ final class MapAnalyticsManager {
     }
 
     /**
-     #6 지도 화면에서 '착한 가격' 탭을 클릭했을 때 호출
+     #6 지도 상단의 학교 제휴 / 착한 가격 탭을 클릭했을 때 호출
      */
-    func logClickMapGoodPrice(collegeId: Int?, majorId: Int?) {
-        AnalyticsService.logEvent(
-            Event.clickMapGoodPrice,
-            parameters: makeParameters(collegeId: collegeId, majorId: majorId)
-        )
+    func logClickMapTab(_ tab: MapTab, collegeId: Int?, majorId: Int?, isFestival: Bool) {
+        var parameters = makeParameters(collegeId: collegeId, majorId: majorId)
+        switch tab {
+        case .partnership:
+            parameters[Parameter.defaultType] = isFestival ? "festival" : "general"
+            AnalyticsService.logEvent(Event.clickMapJehu, parameters: parameters)
+        case .goodPrice:
+            AnalyticsService.logEvent(Event.clickMapHankki, parameters: parameters)
+        }
     }
 
     /**
@@ -134,6 +146,17 @@ final class MapAnalyticsManager {
         AnalyticsService.logEvent(Event.clickGoodPriceStore, parameters: [
             Parameter.goodPriceStoreId: storeId
         ])
+    }
+
+    /// 매장 상세에서 카카오맵 / 네이버지도 버튼을 클릭했을 때 호출
+    func logClickMapRestaurantDeeplink(_ app: MapApp) {
+        let userInfo = TokenStore.hasAccessToken ? UserInfoManager.shared.getCurrentUserInfo() : nil
+        let parameters = makeParameters(
+            collegeId: userInfo?.collegeId,
+            majorId: userInfo?.departmentId,
+            extra: [Parameter.deeplink: app.rawValue]
+        )
+        AnalyticsService.logEvent(Event.clickMapRestaurantDeeplink, parameters: parameters)
     }
 
     // MARK: - Helpers
