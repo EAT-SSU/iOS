@@ -18,6 +18,7 @@ final class ReviewAnalyticsManager {
     private enum Event {
         static let writeReview = "write_review_v2"
         static let completeReview = "complete_review_v2"
+        static let translateReview = "translate_review"
     }
 
     private enum Parameter {
@@ -25,6 +26,7 @@ final class ReviewAnalyticsManager {
         static let photoAttached = "photo_attached"
         static let rating = "rating"
         static let likes = "likes"
+        static let langTo = "lang_to"
     }
 
     // 식당 이름(한글) -> 영문 소문자 파라미터로 변환
@@ -59,6 +61,13 @@ final class ReviewAnalyticsManager {
         parameters[Parameter.rating] = rating
         parameters[Parameter.likes] = likes
         AnalyticsService.logEvent(Event.completeReview, parameters: parameters)
+    }
+
+    /// 리뷰 API에서 원문 언어를 제공하지 않아 요청한 번역 언어만 기록한다.
+    func logTranslateReview(to language: AppLanguage) {
+        AnalyticsService.logEvent(Event.translateReview, parameters: [
+            Parameter.langTo: language.rawValue
+        ])
     }
 
     // MARK: - Helpers
