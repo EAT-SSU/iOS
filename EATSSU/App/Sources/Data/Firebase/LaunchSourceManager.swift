@@ -15,14 +15,18 @@ enum LaunchSource: String {
 }
 
 final class LaunchSourceManager {
-    static let shared = LaunchSourceManager()
+    static let shared = LaunchSourceManager(logEvent: AnalyticsService.logEvent)
 
     private(set) var source: LaunchSource = .icon
     private var hasLogged = false
     private var backgroundEntryTime: Date?
     private let newSessionThreshold: TimeInterval = 300
 
-    private init() {}
+    private let logEvent: (String, [String: Any]?) -> Void
+
+    init(logEvent: @escaping (String, [String: Any]?) -> Void) {
+        self.logEvent = logEvent
+    }
 
     /// 앱 실행 소스를 설정합니다
     /// - Parameter source: 설정할 실행 소스
@@ -48,13 +52,15 @@ final class LaunchSourceManager {
     /// 앱이 백그라운드로 갈 때 호출
     func appDidEnterBackground() {
         backgroundEntryTime = Date()
+        // 다음 진입 경로가 따로 전달되지 않으면 이전 알림이나 위젯으로 집계하지 않는다.
+        source = .icon
     }
 
     /// 새 세션인지 체크 - 앱이 백그라운드에서 일정 시간 이상 있었는지 확인
     /// - Returns: 새 세션 여부
     func checkNewSession() -> Bool {
-        // 백그라운드 시간이 없으면 콜드 스타트(앱이 완전히 종료된 후 실행)로 간주
-        guard let backgroundTime = backgroundEntryTime else { return true }
+        // 권한 팝업을 닫는 등 백그라운드 진입 없이 다시 활성화된 경우는 제외한다.
+        guard let backgroundTime = backgroundEntryTime else { return !hasLogged }
 
         let timeDifference = Date().timeIntervalSince(backgroundTime)
         return timeDifference >= newSessionThreshold
@@ -73,7 +79,7 @@ final class LaunchSourceManager {
 
         // 아직 로깅하지 않았으면 로깅 수행
         if !hasLogged {
-            AnalyticsService.logEvent("app_launch", parameters: [
+            logEvent("app_launch", [
                 "launch_path": source.rawValue,
                 "app_locale": AppLanguageManager.shared.currentLanguage.rawValue
             ])
