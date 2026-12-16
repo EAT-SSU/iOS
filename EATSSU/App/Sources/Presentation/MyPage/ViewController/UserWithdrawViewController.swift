@@ -141,6 +141,7 @@ extension UserWithdrawViewController {
         ) { result in
             switch result {
             case .success:
+                AnalyticsIdentityManager.reset()
                 AccountStorage.reset()
                 let loginViewController = LoginViewController()
                 if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,

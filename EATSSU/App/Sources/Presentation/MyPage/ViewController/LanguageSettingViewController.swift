@@ -115,7 +115,8 @@ final class LanguageSettingViewController: BaseViewController {
     }
 
     private func changeLanguage(to language: AppLanguage) {
-        guard language != AppLanguageManager.shared.currentLanguage else {
+        let previousLanguage = selectedLanguage
+        guard language != previousLanguage else {
             return
         }
 
@@ -125,7 +126,10 @@ final class LanguageSettingViewController: BaseViewController {
         DailyMenuNotificationScheduler.sync()
         didChangeLanguage = true
 
-        AnalyticsService.logEvent("change_language", parameters: ["language": language.rawValue])
+        AnalyticsService.logEvent("change_language", parameters: [
+            "lang_from": previousLanguage.rawValue,
+            "lang_to": language.rawValue
+        ])
 
         updateLocalizedTexts()
     }
