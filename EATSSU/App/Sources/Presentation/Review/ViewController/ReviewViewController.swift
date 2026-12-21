@@ -123,7 +123,6 @@ final class ReviewViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        logScreenView(screenID: FirebaseScreenID.Review.V1.review_v1_1)
         setTableView()
         setFirebaseTask()
     }
@@ -140,6 +139,7 @@ final class ReviewViewController: BaseViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        logScreenView(screenID: FirebaseScreenID.Review.V2.review_v2_1)
         
         if shouldShowSuccessToast {
             showToast(message: TextLiteral.Review.registerReviewSuccess)
@@ -805,10 +805,11 @@ extension ReviewViewController {
         translationSourceContents[reviewId] = reviewList.first(where: { $0.reviewId == reviewId })?.content ?? ""
         reloadReviewRow(reviewId: reviewId)
 
-        let language = AppLanguageManager.shared.currentLanguage.serverCode
+        let language = AppLanguageManager.shared.currentLanguage
+        ReviewAnalyticsManager.shared.logTranslateReview(to: language)
 
         NetworkService.shared.request(
-            ReviewRouter.translateReview(reviewId, language: language),
+            ReviewRouter.translateReview(reviewId, language: language.serverCode),
             responseType: ReviewTranslationResponse.self,
             useAuth: true
         ) { [weak self] result in

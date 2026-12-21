@@ -59,7 +59,7 @@ final class SetNickNameViewController: BaseViewController {
         case .signup:
             screenId = FirebaseScreenID.Login.log4
         case .mypage:
-            screenId = FirebaseScreenID.MyPage.mypage3
+            screenId = FirebaseScreenID.MyPage.mypage2
         }
         
         logScreenView(screenID: screenId)
@@ -160,6 +160,10 @@ final class SetNickNameViewController: BaseViewController {
         
         dispatchGroup.notify(queue: .main) {
             if isNicknameUpdateSuccess && isDepartmentUpdateSuccess {
+                // 학과를 선택한 경우에는 학과 저장 성공 시 이미 식별한다.
+                if self.source == .signup, !departmentChanged {
+                    AnalyticsIdentityManager.identify()
+                }
                 self.navigateToMyPageWithToast()
             } else {
                 self.showToast(message: TextLiteral.Auth.updateError, type: .danger)

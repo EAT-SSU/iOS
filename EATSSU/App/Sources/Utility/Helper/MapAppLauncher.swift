@@ -43,6 +43,8 @@ final class MapAppLauncher {
     /// 카카오맵 장소 상세 페이지로 이동
     /// 서버 제공 URL 우선 → 없으면 로컬 API 매칭 → 실패 시 좌표 핀 폴백
     func openKakaoMap() {
+        MapAnalyticsManager.shared.logClickMapRestaurantDeeplink(.kakao)
+
         // 서버가 준 place URL(place.map.kakao.com/{id})에서 id를 추출해 앱 스킴으로 연결
         if let urlString = destination.kakaoMapUrl,
            let webURL = URL(string: urlString),
@@ -79,6 +81,8 @@ final class MapAppLauncher {
     /// 네이버지도 플레이스로 이동
     /// 서버 제공 URL 우선(유니버설 링크로 앱/웹 자동 분기) → 없으면 정제된 상호명 검색 폴백
     func openNaverMap() {
+        MapAnalyticsManager.shared.logClickMapRestaurantDeeplink(.naver)
+
         if let urlString = destination.naverMapUrl,
            let url = URL(string: urlString) {
             UIApplication.shared.open(url)

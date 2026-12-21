@@ -17,6 +17,7 @@ final class ProvisionViewController: BaseViewController {
     // MARK: - Properties
 
     var navigationTitle = TextLiteral.MyPage.defaultTerms
+    private let screenID: String
 
     // MARK: - UI Components
 
@@ -27,12 +28,19 @@ final class ProvisionViewController: BaseViewController {
     // MARK: - Initalizer
 
     init(agreementType: AgreementType) {
+        switch agreementType {
+        case .termsOfService:
+            screenID = FirebaseScreenID.External.terms
+        case .privacyPolicy:
+            screenID = FirebaseScreenID.External.privacyPolicy
+        }
         provisionView = ProvisionView(agreementType: agreementType)
 
         super.init(nibName: nil, bundle: nil)
     }
 
     init(url: URL) {
+        screenID = FirebaseScreenID.MyPage.mypage5
         provisionView = ProvisionView(url: url)
 
         super.init(nibName: nil, bundle: nil)
@@ -41,7 +49,7 @@ final class ProvisionViewController: BaseViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        logScreenView(screenID: FirebaseScreenID.MyPage.mypage5)
+        logScreenView(screenID: screenID)
     }
 
     // MARK: - Functions

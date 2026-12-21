@@ -93,6 +93,10 @@ final class MainMapViewController: BaseViewController {
     private(set) var partnershipFilter: PartnershipFilter = .all
     private(set) var goodPriceCategory: GoodPriceCategory = .all
 
+    private var mapScreenID: String {
+        currentTab == .goodPrice ? FirebaseScreenID.Map.goodPrice : FirebaseScreenID.Map.map1
+    }
+
     /// 자동 노출 예약을 무효화하기 위한 토큰 (연속 탭 시 이전 예약이 배너를 닫지 않도록)
     private var festivalBannerToken = 0
     /// 말풍선 노출 상태. isHidden은 페이드가 끝난 뒤에야 바뀌므로 별도로 둔다
@@ -157,8 +161,17 @@ final class MainMapViewController: BaseViewController {
 
     override func setButtonEvent() {
         root.topTabView.onSelect = { [weak self] index in
-            guard let tab = MapTab(rawValue: index) else { return }
-            self?.switchTab(to: tab)
+            guard let self, let tab = MapTab(rawValue: index) else { return }
+            self.switchTab(to: tab)
+            // 찜 상세에서 학교 제휴로 자동 전환될 때는 탭 클릭으로 집계하지 않는다.
+            let userInfo = UserInfoManager.shared.getCurrentUserInfo()
+            MapAnalyticsManager.shared.logClickMapTab(
+                tab,
+                collegeId: userInfo?.collegeId,
+                majorId: userInfo?.departmentId,
+                isFestival: self.isShowingFestival
+            )
+            self.logScreenView(screenID: self.mapScreenID)
         }
         root.filterChipBar.onSelect = { [weak self] index in
             self?.didSelectFilter(at: index)
@@ -197,7 +210,7 @@ final class MainMapViewController: BaseViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        logScreenView(screenID: FirebaseScreenID.Map.map1)
+        logScreenView(screenID: mapScreenID)
 
         // 찜 목록에서 넘어온 업체가 있으면 화면이 붙은 뒤 시트를 띄운다
         presentPendingDetailIfNeeded()
@@ -406,10 +419,6 @@ final class MainMapViewController: BaseViewController {
         case .goodPrice:
             root.setMapBlurred(false)
             applyTabUI()
-            MapAnalyticsManager.shared.logClickMapGoodPrice(
-                collegeId: currentCollegeId,
-                majorId: currentDepartmentId
-            )
             loadGoodPriceMarkers()
         }
     }
