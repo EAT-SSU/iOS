@@ -68,6 +68,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // 설정 앱에서 알림 권한을 바꾸고 돌아온 경우를 반영해 11시 로컬 알림 예약과 서버 푸시 토큰 등록을 다시 맞춘다
         DailyMenuNotificationScheduler.sync()
         PushTokenManager.shared.sync()
+        // 백그라운드에서 돌아온 것도 새 접속으로 보고 이벤트 팝업 노출 조건을 다시 확인한다 (앱 실행 시에는 탭바가 나타날 때 확인)
+        if let tabBar = window?.rootViewController as? CustomTabBarContainerController {
+            EventPopupPresenter.presentIfNeeded(on: tabBar)
+        }
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -81,6 +85,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidEnterBackground(_ scene: UIScene) {
         LaunchSourceManager.shared.appDidEnterBackground()
+        EventPopupPresenter.appDidEnterBackground()
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

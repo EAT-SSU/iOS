@@ -105,6 +105,20 @@ class FirebaseRemoteConfig {
         }
     }
 
+    /// 홈 이벤트 팝업 설정을 받아 메인 스레드에서 전달한다. 설정이 없거나 형식이 틀리면 nil
+    /// 받아오기에 실패해도 이전에 받아 둔 값으로 판단한다. 종료 시각은 앱이 직접 비교하므로 오래된 값이어도 기간이 지나면 뜨지 않는다
+    func fetchEventPopup(completion: @escaping (EventPopupConfig?) -> Void) {
+        remoteConfig.fetchAndActivate { [weak self] _, error in
+            if let error {
+                print("Error fetching event popup: \(error.localizedDescription)")
+            }
+            let config = self.flatMap { EventPopupConfig.decode(from: $0.remoteConfig["ios_event_popup"].dataValue) }
+            DispatchQueue.main.async {
+                completion(config)
+            }
+        }
+    }
+
     func fetchIsVacationPeriod() {
         remoteConfig.fetch(withExpirationDuration: 0) { status, error in
             if status == .success {
