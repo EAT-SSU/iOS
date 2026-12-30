@@ -57,6 +57,13 @@ final class CustomTabBarContainerController: UITabBarController {
         super.viewDidAppear(animated)
         // 앱이 꺼진 상태에서 알림으로 실행된 경우, 스플래시·로그인을 거쳐 탭바가 나타난 뒤 이동한다
         PushRouter.shared.applyPendingRoute()
+        // 가입(로그인) 직후에는 알림 허용 안내와 겹치지 않게 이벤트 팝업을 다음 접속으로 미룬다
+        // presentWelcomeIfNeeded가 isPendingAfterLogin을 끄므로 그보다 먼저 확인한다
+        if NotificationPermissionPrompt.isPendingAfterLogin {
+            EventPopupPresenter.skipThisVisit()
+        } else {
+            EventPopupPresenter.presentIfNeeded(on: self)
+        }
         // 가입(로그인) 직후 기기 알림 권한이 미결정이면 알림 허용 안내를 띄운다
         NotificationPermissionPrompt.presentWelcomeIfNeeded(on: self)
     }
