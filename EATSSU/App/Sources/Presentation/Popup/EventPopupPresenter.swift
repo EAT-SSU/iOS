@@ -10,6 +10,7 @@ import UIKit
 /// 홈 이벤트 팝업을 Remote Config 설정과 이벤트별 노출 기록에 따라 띄운다
 ///
 /// "접속"은 앱 실행과 백그라운드에서 돌아온 경우를 모두 뜻하며, 접속마다 한 번만 확인한다
+/// 로그인한 사용자에게만 띄우고, 가입·로그인 직후 접속은 건너뛰므로 설치 후 첫 실행에는 뜨지 않는다
 enum EventPopupPresenter {
 
     /// 이번 접속에서 이미 확인했는지. 탭바가 다시 나타나도(모달 닫힘·언어 변경 등) 같은 접속에서는 다시 띄우지 않는다
@@ -27,7 +28,8 @@ enum EventPopupPresenter {
 
     static func presentIfNeeded(on tabBar: CustomTabBarContainerController,
                                 store: EventPopupRecordStore = EventPopupRecordStore()) {
-        guard !hasCheckedThisVisit else { return }
+        // 로그인한 사용자에게만 띄운다 (설치 직후 둘러보기 중인 비로그인 사용자 제외)
+        guard TokenStore.hasAccessToken, !hasCheckedThisVisit else { return }
         hasCheckedThisVisit = true
 
         FirebaseRemoteConfig.shared.fetchEventPopup { [weak tabBar] config in
