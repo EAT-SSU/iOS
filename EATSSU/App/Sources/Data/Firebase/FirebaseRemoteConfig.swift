@@ -112,20 +112,11 @@ class FirebaseRemoteConfig {
             if let error {
                 print("Error fetching event popup: \(error.localizedDescription)")
             }
-            let config = self.flatMap { EventPopupConfig.decode(from: $0.remoteConfig[FirebaseRemoteConfig.eventPopupKey].dataValue) }
+            let config = self.flatMap { EventPopupConfig.decode(from: $0.remoteConfig["ios_event_popup"].dataValue) }
             DispatchQueue.main.async {
                 completion(config)
             }
         }
-    }
-
-    /// DEV 빌드는 별도 키를 읽어, 운영 사용자에게 노출하지 않고 TestFlight·로컬에서 확인할 수 있게 한다
-    private static var eventPopupKey: String {
-        #if DEV
-            return "ios_event_popup_dev"
-        #else
-            return "ios_event_popup"
-        #endif
     }
 
     func fetchIsVacationPeriod() {
