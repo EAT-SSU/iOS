@@ -196,14 +196,15 @@ final class CustomTabBarContainerController: UITabBarController {
         dialogView.configure(title: title, message: message)
         dialogView.setButtonTitles(cancel: cancelButtonTitle, confirm: confirmButtonTitle)
 
-        dialogView.cancelButton.addAction(UIAction { _ in
+        // 버튼은 dialogView가 소유하므로 액션에서 dialogView를 약하게 잡아야 닫힌 뒤 메모리에서 해제된다
+        dialogView.cancelButton.addAction(UIAction { [weak dialogView] _ in
             cancelAction?()
-            dialogView.removeFromSuperview()
+            dialogView?.removeFromSuperview()
         }, for: .touchUpInside)
 
-        dialogView.confirmButton.addAction(UIAction { _ in
+        dialogView.confirmButton.addAction(UIAction { [weak dialogView] _ in
             confirmAction()
-            dialogView.removeFromSuperview()
+            dialogView?.removeFromSuperview()
         }, for: .touchUpInside)
         
         self.view.addSubview(dialogView)
