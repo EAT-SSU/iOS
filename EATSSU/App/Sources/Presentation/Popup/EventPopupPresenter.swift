@@ -31,13 +31,14 @@ enum EventPopupPresenter {
         // 로그인한 사용자에게만 띄운다 (설치 직후 둘러보기 중인 비로그인 사용자 제외)
         guard TokenStore.hasAccessToken, !hasCheckedThisVisit else { return }
         hasCheckedThisVisit = true
+        // 다른 다이얼로그나 모달이 떠 있으면 겹치지 않게 이번 접속은 건너뛴다.
+        // 설정을 받는 동안 닫혀도 띄우지 않도록 요청 전에 확인하고, 그사이 새로 떴을 수 있어 응답 후에도 확인한다
+        guard !isShowingOtherUI(on: tabBar) else { return }
 
         FirebaseRemoteConfig.shared.fetchEventPopup { [weak tabBar] config in
             guard let tabBar, let config,
-                  config.shouldShow(record: store.record(for: config.id), now: Date()) else { return }
-            // 다른 다이얼로그나 모달이 떠 있으면 겹치지 않게 이번 접속은 건너뛴다
-            guard tabBar.presentedViewController == nil,
-                  !tabBar.view.subviews.contains(where: { $0 is EATSSUDialogView }) else { return }
+                  config.shouldShow(record: store.record(for: config.id), now: Date()),
+                  !isShowingOtherUI(on: tabBar) else { return }
 
             tabBar.showDialog(
                 title: config.title,
@@ -53,5 +54,10 @@ enum EventPopupPresenter {
                 }
             )
         }
+    }
+
+    private static func isShowingOtherUI(on tabBar: CustomTabBarContainerController) -> Bool {
+        tabBar.presentedViewController != nil
+            || tabBar.view.subviews.contains(where: { $0 is EATSSUDialogView })
     }
 }

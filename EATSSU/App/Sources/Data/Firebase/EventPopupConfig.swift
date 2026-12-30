@@ -31,6 +31,8 @@ struct EventPopupConfig: Decodable, Equatable {
 
     /// Remote Config 문자열 값(JSON)을 해석한다. 형식이 틀리거나 링크가 http(s)가 아니면 nil
     static func decode(from data: Data) -> EventPopupConfig? {
+        // 콘솔에 키가 없으면 빈 값이 온다. 이벤트가 없는 평소 상태라 실패 로그를 남기지 않는다
+        guard !data.isEmpty else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         do {
